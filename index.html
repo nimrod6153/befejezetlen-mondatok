@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/brython@3/brython.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/brython@3/brython_stdlib.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lapozó kártya</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eed6ac 0%, #ffffff 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      overflow: hidden;
+    }
+    
+    .card-container {
+      width: 600px;
+      height: 450px;
+      margin-bottom: 50px;
+      position: relative;
+    }
+    
+    .card {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.04);
+      overflow: hidden;
+      background: rgba(152, 233, 229, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(99, 179, 237, 0.03) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+    
+    .card-text {
+      font-size: 34px;
+      font-weight: 400;
+      color: #2d3748;
+      text-align: center;
+      line-height: 1.7;
+      word-wrap: break-word;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+      letter-spacing: -0.01em;
+    }
+    
+    .card.slide-out {
+      animation: slideOut 0.5s ease-in forwards;
+    }
+    
+    .card.slide-in {
+      animation: slideIn 0.5s ease-out forwards;
+    }
+    
+    @keyframes slideOut {
+      0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-120%) scale(0.8);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes slideIn {
+      0% {
+        transform: translateX(120%) scale(0.8);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .controls {
+      display: flex;
+      gap: 15px;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    #flipBtn {
+      padding: 16px 48px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4a9d9c 0%, #5eb3b3 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(74, 157, 156, 0.25);
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+    }
+    
+    #flipBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(74, 157, 156, 0.35);
+      background: linear-gradient(135deg, #5aadac 0%, #6ec3c3 100%);
+    }
+    
+    #flipBtn:active {
+      transform: translateY(0);
+    }
+    
+    #flipBtn:disabled {
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+      color: #f8fafc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+  </style>
+</head>
+<body onload="brython()">
+  <div class="card-container">
+    <div class="card" id="currentCard">
+      <div class="card-text" id="cardText"></div>
+    </div>
+  </div>
+  
+  <div class="controls">
+    <button id="flipBtn">Lapozás</button>
+    <button id="childBtn" onclick="window.open('https://wheelofnames.com/hu/hh6-pay', '_blank')" style="position: fixed; bottom: 20px; right: 20px; padding: 12px 32px; font-size: 16px; font-weight: 500; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; border: none; border-radius: 16px; cursor: pointer; background: linear-gradient(135deg, #4a9d9c 0%, #5eb3b3 100%); color: #ffffff; box-shadow: 0 8px 24px rgba(74, 157, 156, 0.25); transition: all 0.3s ease;">gyerek</button>
+  </div>
+  </div>
+  
+  <script>
+    function flipCard() {
+      const btn = document.getElementById('flipBtn');
+      const container = document.querySelector('.card-container');
+      const currentCard = document.getElementById('currentCard');
+      
+      btn.disabled = true;
+      
+      // Aktuális kártya kicsúszik
+      currentCard.classList.add('slide-out');
+      
+      setTimeout(() => {
+        // Új kártya létrehozása ugyanazzal a tartalommal
+        const newCard = document.createElement('div');
+        newCard.className = 'card slide-in';
+        newCard.id = 'currentCard';
+        newCard.innerHTML = `
+          <div class="card-text" id="cardText">${document.getElementById('cardText').textContent}</div>
+        `;
+        
+        // Előző kártya eltávolítása
+        container.removeChild(currentCard);
+        
+        // Új kártya hozzáadása
+        container.appendChild(newCard);
+        
+        // Animáció vége után gomb újra engedélyezése
+        setTimeout(() => {
+          newCard.classList.remove('slide-in');
+          btn.disabled = false;
+        }, 500);
+      }, 500);
+    }
+    
+    // document.getElementById('flipBtn').addEventListener('click', flipCard);
+  
+  </script>
+  <script type="text/python" src="szulo.py"></script>
+</body>
+</html>
